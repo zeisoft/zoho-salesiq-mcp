@@ -131,7 +131,7 @@ def client_block(clients: list[dict]) -> str:
 def permissions_table(c: dict) -> str:
     """What the connector may do, grouped the way the customer switches it.
 
-    Labels only. `writes` decides whether the row says a change is proposed —
+    Labels only. `writes` decides whether the row says the switch allows changes —
     which is the one thing a reader of a connector's page actually needs from the
     operation list.
     """
@@ -150,7 +150,7 @@ def permissions_table(c: dict) -> str:
             desc += " — " + "; ".join(x for x in limits if x)
         rows.append(
             f"| **{p.get('label', p.get('key'))}** | {desc}. | "
-            f"{'Yes — every change waits for your approval' if writes else 'No, read only'} |"
+            f"{'Yes — your AI assistant asks you before each change' if writes else 'No, read only'} |"
         )
     body = "\n".join(rows)
 
@@ -342,17 +342,18 @@ def render(c: dict, clients: list[dict], siblings: list[dict]) -> str:
             for o in perm.get("operations") or []
         ):
             # Only what the backend enforces today (core/limits.py): the budget, campaign
-            # and daily-change ceilings were removed on 2026-09-24 and approvals no longer
-            # expire; a channel still sends at most 20 messages a rolling day.
+            # and daily-change ceilings were removed on 2026-09-24, and HeyMetra's own
+            # approval gate on 2026-12-10 (the AI client's prompt is the confirmation);
+            # a channel still sends at most 20 messages a rolling day.
             if c.get("kind") == "channel":
                 p.append(
                     "It sends at most 20 messages a rolling day, counted separately from account "
-                    "changes. Turn on Ask before sending and every message waits for your yes first. "
+                    "changes. Your AI assistant asks you before each message. "
                     f"[How that works]({SITE}/security/)."
                 )
             else:
                 p.append(
-                    "Anything that would change something comes back as a proposal you approve. "
+                    "Your AI assistant asks you before anything that would change something. "
                     "Nothing is applied before your yes, and only on an account you connected "
                     f"with permission to change it. [How that works]({SITE}/security/)."
                 )
